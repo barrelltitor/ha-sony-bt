@@ -10,13 +10,15 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
 
 from .avrcp import VolumeReadError, volumes
-from .const import CONF_ADDRESS, CONF_PANEL_MAX, DOMAIN
+from .const import CONF_ADDRESS, CONF_PANEL_MAX, DEFAULT_PANEL_MAX, DOMAIN
 
 _ADDRESS = re.compile(r"(?:[0-9A-F]{2}:){5}[0-9A-F]{2}")
 _SCHEMA = vol.Schema({
     vol.Required(CONF_NAME, default="Sony soundbar"): str,
     vol.Required(CONF_ADDRESS): str,
-    vol.Optional(CONF_PANEL_MAX, default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=127)),
+    vol.Optional(CONF_PANEL_MAX, default=DEFAULT_PANEL_MAX): vol.All(
+        vol.Coerce(int), vol.Range(min=1, max=127)
+    ),
 })
 
 

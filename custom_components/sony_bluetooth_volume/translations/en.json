@@ -3,11 +3,11 @@
     "step": {
       "user": {
         "title": "Connect to a Sony device",
-        "description": "The Home Assistant host needs a local Bluetooth Classic adapter. Use 0 for the panel maximum to leave panel conversion off.",
+        "description": "The Home Assistant host needs a local Bluetooth Classic adapter. Use 50 for the HT-RT4.",
         "data": {
           "name": "Device name",
           "address": "Bluetooth Classic MAC address",
-          "panel_max": "Front-panel maximum (0 to disable)"
+          "panel_max": "Front-panel maximum"
         }
       }
     },
@@ -23,9 +23,6 @@
     "sensor": {
       "volume": {
         "name": "Volume"
-      },
-      "panel_volume": {
-        "name": "Front-panel volume estimate"
       }
     }
   }

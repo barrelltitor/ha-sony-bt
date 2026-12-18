@@ -1,27 +1,24 @@
-"""Expose the receiver's reported volume and optional calibrated panel level."""
+"""Show the receiver's volume on its front-panel scale."""
 from __future__ import annotations
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
-from .avrcp import RAW_MAX, panel_steps
-from .const import CONF_ADDRESS, CONF_PANEL_MAX, DOMAIN
+from .avrcp import panel_steps
+from .const import CONF_ADDRESS, CONF_PANEL_MAX, DEFAULT_PANEL_MAX, DOMAIN
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    """Add the percent sensor and the optional panel sensor."""
+    """Add one volume sensor."""
     listener = entry.runtime_data
     device = DeviceInfo(
         identifiers={(DOMAIN, entry.data[CONF_ADDRESS])},
         name=entry.title,
         manufacturer="Sony",
     )
-    entities = [SonyVolumeSensor(listener, device, entry.entry_id)]
-    if maximum := entry.data.get(CONF_PANEL_MAX):
-        entities.append(SonyVolumeSensor(listener, device, entry.entry_id, maximum))
-    async_add_entities(entities)
+    maximum = entry.data.get(CONF_PANEL_MAX) or DEFAULT_PANEL_MAX
+    async_add_entities([SonyVolumeSensor(listener, device, entry.entry_id, maximum)])
 
 
 class SonyVolumeSensor(SensorEntity):
@@ -31,16 +28,13 @@ class SonyVolumeSensor(SensorEntity):
     _attr_should_poll = False
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:speaker"
+    _attr_translation_key = "volume"
 
-    def __init__(self, listener, device: DeviceInfo, entry_id: str, panel_max: int = 0):
+    def __init__(self, listener, device: DeviceInfo, entry_id: str, panel_max: int):
         self._listener = listener
         self._panel_max = panel_max
         self._attr_device_info = device
-        self._attr_translation_key = "panel_volume" if panel_max else "volume"
-        self._attr_unique_id = f"{entry_id}_{self._attr_translation_key}"
-        if not panel_max:
-            self._attr_native_unit_of_measurement = PERCENTAGE
-            self._attr_suggested_display_precision = 0
+        self._attr_unique_id = f"{entry_id}_volume"
 
     async def async_added_to_hass(self):
         """Subscribe to updates so remote changes appear immediately."""
@@ -57,13 +51,4 @@ class SonyVolumeSensor(SensorEntity):
         raw = self._listener.value
         if raw is None:
             return None
-        if self._panel_max:
-            return panel_steps(raw, self._panel_max)
-        return round(raw * 100 / RAW_MAX, 2)
-
-    @property
-    def extra_state_attributes(self):
-        raw = self._listener.value
-        if raw is None or self._panel_max:
-            return {}
-        return {"volume_level": raw / RAW_MAX, "avrcp_raw": raw}
+        return panel_steps(raw, self._panel_max)
