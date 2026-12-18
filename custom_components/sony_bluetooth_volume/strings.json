@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to a Sony device",
+        "description": "The Home Assistant host needs a local Bluetooth Classic adapter. Use 0 for the panel maximum to leave panel conversion off.",
+        "data": {
+          "name": "Device name",
+          "address": "Bluetooth Classic MAC address",
+          "panel_max": "Front-panel maximum (0 to disable)"
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "Enter a six-byte Bluetooth MAC address.",
+      "cannot_connect": "Could not read the Sony volume through the local adapter. Check range, Bluetooth pairing, and whether another AVRCP client is connected."
+    },
+    "abort": {
+      "already_configured": "This Sony device is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume": {
+        "name": "Volume"
+      },
+      "panel_volume": {
+        "name": "Front-panel volume estimate"
+      }
+    }
+  }
+}
